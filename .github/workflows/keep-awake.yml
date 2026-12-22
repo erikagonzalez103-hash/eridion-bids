@@ -1,0 +1,14 @@
+name: Keep the bid page's database awake
+# A free Supabase project pauses after about a week without use. This knocks twice a week.
+on:
+  schedule:
+    - cron: "23 15 * * 1,4"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  knock:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl --fail --silent --show-error --retry 3 -X POST "https://jywlrqbxxpsdwymwfjtg.supabase.co/rest/v1/rpc/eridion_bid_awake" \
+            -H "apikey: sb_publishable_Fnhf8H9pDmB5w6NUtbDA7g_kHRcFzYw" -H "Content-Type: application/json" -d '{}'
