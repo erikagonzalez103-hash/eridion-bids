@@ -182,10 +182,43 @@ async function conversation(code) {
   });
   window.addEventListener('online', refresh); window.addEventListener('pagehide', markSeen);
   setInterval(drawTyping, 1500);
+  countVisit();
   if (location.hash.slice(0, 3) === '#e-') flash(location.hash.slice(1));
 }
 var missed = 0;
 function markSeen() { if (ready && S.log.length) store.set('seen', S.log[S.log.length - 1].id); }
+
+/* ---------- visits: the time only, never who ---------- */
+/* Adding &count=no to the link leaves this browser out for good. A browser that has signed in as Eridion is left out too. */
+(function () {
+  var u = new URL(location.href);
+  if (u.searchParams.get('count') === 'no') { store.set('nocount', '1'); u.searchParams.delete('count'); history.replaceState(null, '', u); }
+})();
+function countVisit() {
+  if (C.preview) return;
+  var seconds = 0, t = setInterval(function () {
+    if (document.hidden || !ready) return;
+    if (S.team || store.get('nocount') || navigator.webdriver || Date.now() - (+store.get('counted') || 0) < 18e5) return clearInterval(t);
+    if (++seconds < 5) return;
+    clearInterval(t);
+    rpc('eridion_bid_visit', { p_writer: undefined }).then(function () { store.set('counted', String(Date.now())); }, function () {}); // counting never gets in a visitor's way
+  }, 1000);
+}
+var visitsOpen = false;
+async function drawVisits() {
+  if (!S.team || C.preview) return;
+  var v = null; try { v = await rpc('eridion_bid_visits', { p_writer: undefined }); } catch (e) {}
+  var b = $('teambar'); if (!b || !S.team) return;
+  var old = $('visits'), n = h('div', { id: 'visits', class: 'visits' });
+  if (!v) n.append('Visits aren\u2019t being counted yet.');
+  else {
+    var list = h('ul', { hidden: !visitsOpen }); v.times.forEach(function (t) { list.append(h('li', {}, when(t))); });
+    n.append(h('span', {}, v.total + (v.total === 1 ? ' visit' : ' visits') + ' since ' + fmtT.format(new Date(v.since)) + (v.total ? ', latest ' + fmtT.format(new Date(v.times[0])) : '') + '. Only you see this.'));
+    if (v.total) n.append(' ', h('button', { class: 't', type: 'button', 'aria-expanded': String(visitsOpen), onclick: function () { visitsOpen = !visitsOpen; list.hidden = !visitsOpen; this.setAttribute('aria-expanded', String(visitsOpen)); this.textContent = visitsOpen ? 'Hide times' : 'See times'; } }, visitsOpen ? 'Hide times' : 'See times'), list);
+  }
+  if (old && old.contains(document.activeElement)) return;
+  old ? old.replaceWith(n) : b.append(n);
+}
 
 /* ---------- page furniture ---------- */
 var printed = []; // the questions printed on the page: {id, li}
@@ -502,6 +535,7 @@ function drawTeam() {
   var b = $('teambar');
   if (S.team && !b) $('page').prepend(h('div', { class: 'teambar', id: 'teambar' }, h('span', {}, 'Signed in as ' + S.team + '. What you write posts as Eridion Glass.'), h('button', { class: 't', type: 'button', onclick: signOut }, 'Sign out')));
   if (!S.team && b) b.remove();
+  if (S.team) { store.set('nocount', '1'); drawVisits(); }
 }
 async function signIn() {
   if (C.preview) { await api.auth.signInWithPassword(); await refresh(); return; }

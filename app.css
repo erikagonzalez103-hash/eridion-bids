@@ -83,7 +83,7 @@ ol.qs li[data-thread]{margin:0 0 26px}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .teambar{position:sticky;top:0;z-index:4;background:#1E6B00;color:#fff;padding:8px 28px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
 .teambar .t{color:#fff;margin-left:auto}
-.has-team .ftabs{top:48px}
+.has-team .ftabs{top:72px}
 .dlg{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:22px;width:min(400px,calc(100vw - 32px))}
 .dlg::backdrop{background:rgba(8,20,34,.6)}
 .dlg form{display:grid;gap:8px}.dlg h3{font-size:22px;margin-bottom:4px}.dlg label{font-weight:600;font-size:13px}
@@ -95,5 +95,9 @@ ol.qs li[data-thread]{margin:0 0 26px}
 .pics>figure{min-width:0}
 ol.qs li.e{margin:0;padding:10px 14px}
 main a{color:inherit}main a:hover{color:var(--accent)}
-.has-team nav{top:44px;height:calc(100vh - 44px)}
+.has-team nav{top:72px;height:calc(100vh - 72px)}
 @media (max-width:820px){.has-team nav{height:auto}}
+.visits{width:100%;font-size:13px}
+.visits .t{margin-left:6px;padding:2px 0}
+.visits ul{list-style:none;margin:6px 0 2px;padding:0;max-height:30vh;overflow:auto;columns:170px}
+@media (max-width:820px){.teambar{position:static}.has-team .ftabs{top:0}}
